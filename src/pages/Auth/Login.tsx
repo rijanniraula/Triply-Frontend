@@ -24,8 +24,7 @@ const loginFormSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
-const LoginPage = () => {
-  const [showSignUp, setShowSignUp] = useState(false);
+const LoginPage = ({ setAuthPage }: { setAuthPage: (authPage: "login" | "signup") => void }) => {
   const navigate = useNavigate();
 
   const [errorMessage, setErrorMessage] = useState("");
@@ -61,25 +60,7 @@ const LoginPage = () => {
       });
   };
   return (
-    <div className="relative lg:flex items-center justify-between p-4 h-full">
-      <div
-        className={`relative bg-white h-full lg:w-1/2 shadow-2xl overflow-hidden rounded-xl 
-              transform transition-transform duration-700 ease-in-out
-              ${showSignUp ? "translate-x-full" : "translate-x-0"}`}
-      >
-        <img
-          src="/login-bg-2.jpg"
-          alt="logo"
-          className="w-full h-full object-cover"
-        />
-        <a
-          href="/"
-          className="absolute top-4 left-4 flex items-center gap-2 text-white hover:text-gray-700 transition-colors"
-        >
-          <h1 className="text-2xl font-bold">Triply</h1>
-        </a>
-      </div>
-
+     
       <div className="flex flex-col items-center mx-auto rounded-xl lg:w-1/2 max-lg:px-8 max-lg:py-8 max-lg:w-max max-lg:bg-white max-lg:absolute max-lg:h-min max-lg:top-[50%] max-lg:left-0 max-lg:right-0 max-lg:bottom-0 max-lg:translate-y-[-50%]">
         <div>
           <div className="mb-8 space-y-3 max-lg:text-center">
@@ -161,14 +142,13 @@ const LoginPage = () => {
               <span className="">Don't have an account?</span>{" "}
               <button
                 className="text-primary cursor-pointer"
-                onClick={() => navigate("/signup")}
+                onClick={() => setAuthPage("signup")}
               >
                 Sign up
               </button>
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 };
