@@ -8,14 +8,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useLoginMutation } from "../../app/Services/authAPI.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from 'react-toastify';
+import { ENDPOINTS } from "@/lib/constants.ts";
+import { api } from "@/helpers/api.ts";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 const loginFormSchema = z.object({
   email: z.string().email(),
@@ -25,8 +26,8 @@ const loginFormSchema = z.object({
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 const LoginPage = ({ setAuthPage }: { setAuthPage: (authPage: "login" | "signup") => void }) => {
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-
   const [errorMessage, setErrorMessage] = useState("");
 
   const loginFormComponent = useForm<LoginFormValues>({
@@ -37,27 +38,25 @@ const LoginPage = ({ setAuthPage }: { setAuthPage: (authPage: "login" | "signup"
     },
   });
 
-  const [login, { isLoading, isSuccess, isError, error: loginError }] =
-    useLoginMutation();
-
-  const handleLogin = (data: LoginFormValues) => {
-    login(data)
-      .then((res: any) => {
-        if (res.data) {
-          console.log(res);
-          localStorage.setItem("authToken", res.data.token);
-          navigate("/dashboard");
-        }
-        if (isError) {
-          toast.error(res.error.data.message);
-          setErrorMessage(res.error.data.message);
-        }
-      })
-      .catch((e: any) => {
-        console.log(e);
-        toast.error(e);
-        setErrorMessage(e);
+  const handleLogin = async (data: LoginFormValues) => {
+    setIsLoading(true);
+    const requestData = {
+      email: data.email,
+      password: data.password,
+    };
+    try {
+      const response = await api({
+        method: 'POST',
+        url: ENDPOINTS.LOGIN,
+        body: requestData,
       });
+              toast.error(response.message);
+     
+    } catch (error) {
+      toast.error("Something went wrong! Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
   return (
      

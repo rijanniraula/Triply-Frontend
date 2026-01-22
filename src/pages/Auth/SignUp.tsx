@@ -8,13 +8,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useSignUpMutation } from "../../app/Services/authAPI.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { ENDPOINTS } from "@/lib/constants.ts";
+import { api } from "@/helpers/api.ts";
+import { toast } from 'react-toastify';
 
 const signUpFormSchema = z
   .object({
@@ -31,7 +32,7 @@ const signUpFormSchema = z
 type SignUpFormValues = z.infer<typeof signUpFormSchema>;
 
 const SignUpPage = ({ setAuthPage }: { setAuthPage: (authPage: "login" | "signup") => void }) => {
-  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
   const signUpFormComponent = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpFormSchema),
     defaultValues: {
@@ -42,27 +43,25 @@ const SignUpPage = ({ setAuthPage }: { setAuthPage: (authPage: "login" | "signup
     },
   });
 
-  const [
-    signUp,
-    { data: signUpData, isLoading, isSuccess, isError, error: signUpError },
-  ] = useSignUpMutation();
-
-  const handleSignUp = (data: SignUpFormValues) => {
+  const handleSignUp = async (data: SignUpFormValues) => {
+    setIsLoading(true);
     const requestData = {
       name: data.name,
       email: data.email,
       password: data.password,
     };
-    signUp(requestData).then((res: any) => {
-      if (isSuccess) {
-        console.log(res);
-        localStorage.setItem("authToken", signUpData.token);
-        navigate("/dashboard");
-      }
-      if (isError) {
-        console.log(signUpError);
-      }
+   try {
+    const response = await api({
+      method: 'POST',
+      url: ENDPOINTS.SIGNUP,
+      body: requestData,
     });
+    console.log(response);
+  } catch (error) {
+    toast.error("Something went wrong! Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
   };
   return (
     
